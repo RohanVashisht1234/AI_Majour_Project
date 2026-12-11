@@ -1,0 +1,41 @@
+# Python byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments (uv / venv)
+.venv/
+venv/
+ENV/
+env/
+
+# uv lock & cache artifacts (keep uv.lock if you want reproducible builds, ignore local cache)
+.uv_cache/
+*.egg-info/
+dist/
+build/
+
+# Testing & coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environment variables and secrets (NEVER commit credentials!)
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+credentials.json
+
+# Generated security reports & temporary logs
+reports/
+logs/*.log
+*.tmp
+
+# OS and IDE files
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*.swo

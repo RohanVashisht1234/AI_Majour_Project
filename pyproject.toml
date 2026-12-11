@@ -1,0 +1,10 @@
+[project]
+name = "kubera-mcp-security"
+version = "0.1.0"
+description = "Kubera Fintech: Single-file MCP Security Proxy sitting between MCP servers and Kubera"
+readme = "README.md"
+authors = [
+    { name = "Rohan Vashisht", email = "rohanprogrammer1@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = []
