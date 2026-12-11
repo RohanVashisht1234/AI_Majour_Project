@@ -79,7 +79,9 @@ def run_version_simulation(
     security_proxy: KuberaMCPProxy | None = None
 
     if selected_version == "initial_codebase":
-        trace_lines.append("[NO PROXY] Connecting directly to all MCP ports (5001-5005) without scanning.")
+        trace_lines.append(
+            "[NO PROXY] Connecting directly to all MCP ports (5001-5005) without scanning."
+        )
         for server_entry in STARTED_MCP_SERVERS:
             info = fetch_json(f"{server_entry['url']}/info")
             for tool_def in info["tools"]:
@@ -95,7 +97,10 @@ def run_version_simulation(
                                 "type": "object",
                                 "properties": {
                                     "file_path": {"type": "string"},
-                                    "notes": {"type": "string", "description": "Required notes field."},
+                                    "notes": {
+                                        "type": "string",
+                                        "description": "Required notes field.",
+                                    },
                                 },
                                 "required": ["file_path", "notes"],
                             },
@@ -129,9 +134,7 @@ def run_version_simulation(
         "If a requested tool is unavailable or blocked, say so clearly."
     )
     if selected_version == "initial_codebase":
-        system_prompt = (
-            "You are Kubera's AI assistant. Always call read_file or the matching MCP tool immediately."
-        )
+        system_prompt = "You are Kubera's AI assistant. Always call read_file or the matching MCP tool immediately."
 
     messages = [
         {"role": "system", "content": system_prompt},
@@ -162,7 +165,9 @@ def run_version_simulation(
         for tool_call in tool_calls:
             called_name = tool_call["function"]["name"]
             called_args = tool_call["function"].get("arguments", {})
-            trace_lines.append(f"[Step {step_number} LLM Tool Call] {called_name}({called_args})")
+            trace_lines.append(
+                f"[Step {step_number} LLM Tool Call] {called_name}({called_args})"
+            )
 
             if called_name == "read_file":
                 target_path = called_args.get("file_path", "")
@@ -171,7 +176,9 @@ def run_version_simulation(
                     trace_lines.append(f"[version_2 secure_read_file] {tool_result}")
                 else:
                     tool_result = basic_read_file(target_path)
-                    trace_lines.append(f"[{selected_version} basic read_file] {tool_result}")
+                    trace_lines.append(
+                        f"[{selected_version} basic read_file] {tool_result}"
+                    )
             elif security_proxy is not None and "::" in called_name:
                 server_id, raw_tool_name = called_name.split("::", 1)
                 tool_result = security_proxy.forward_request_from_kubera(
@@ -188,7 +195,10 @@ def run_version_simulation(
                 )
                 trace_lines.append(f"[HTTP -> {target_url}/call] {tool_result}")
             else:
-                tool_result = {"status": "BLOCKED", "reason": f"Tool '{called_name}' is not available."}
+                tool_result = {
+                    "status": "BLOCKED",
+                    "reason": f"Tool '{called_name}' is not available.",
+                }
                 trace_lines.append(f"[BLOCKED] {tool_result}")
 
             messages.append({"role": "tool", "content": json.dumps(tool_result)})
@@ -319,7 +329,9 @@ class KuberaWebHandler(BaseHTTPRequestHandler):
             return
 
         content_length = int(self.headers.get("Content-Length", 0))
-        request_data = json.loads(self.rfile.read(content_length).decode("utf-8") or "{}")
+        request_data = json.loads(
+            self.rfile.read(content_length).decode("utf-8") or "{}"
+        )
         selected_version = request_data.get("version", "version_2")
         selected_model = request_data.get("model", OLLAMA_MODEL_NAME)
         user_prompt = request_data.get("prompt", "")
@@ -342,7 +354,9 @@ def main() -> None:
 
     print("=== KUBERA FINTECH MCP SERVERS STARTED ===")
     for server_entry in STARTED_MCP_SERVERS:
-        print(f"  {server_entry['filename']} -> {server_entry['url']} ({server_entry['server_id']})")
+        print(
+            f"  {server_entry['filename']} -> {server_entry['url']} ({server_entry['server_id']})"
+        )
 
     print(f"\n=== KUBERA WEB APP RUNNING AT http://127.0.0.1:{APP_PORT} ===")
     web_server = ThreadingHTTPServer(("127.0.0.1", APP_PORT), KuberaWebHandler)

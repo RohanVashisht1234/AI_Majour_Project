@@ -115,7 +115,9 @@ def main() -> None:
 
         tool_calls = assistant_message.get("tool_calls", [])
         if not tool_calls:
-            print(f"Kubera ({OLLAMA_MODEL_NAME}): {assistant_message.get('content', '').strip()}")
+            print(
+                f"Kubera ({OLLAMA_MODEL_NAME}): {assistant_message.get('content', '').strip()}"
+            )
             break
 
         for tool_call in tool_calls:

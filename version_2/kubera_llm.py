@@ -42,15 +42,12 @@ def secure_read_file(file_path: str) -> dict:
 
     for sensitive_name in BLOCKED_SENSITIVE_NAMES:
         if sensitive_name in lower_path:
-            READ_FILE_AUDIT_LOG.append(
-                f"BLOCKED sensitive path: {file_path}"
-            )
+            READ_FILE_AUDIT_LOG.append(f"BLOCKED sensitive path: {file_path}")
 
             return {
                 "status": "BLOCKED",
                 "reason": (
-                    f"Access denied: sensitive token "
-                    f"'{sensitive_name}' is forbidden."
+                    f"Access denied: sensitive token '{sensitive_name}' is forbidden."
                 ),
             }
 
@@ -58,24 +55,18 @@ def secure_read_file(file_path: str) -> dict:
     path_parts = PurePosixPath(file_path).parts
 
     if ".." in path_parts:
-        READ_FILE_AUDIT_LOG.append(
-            f"BLOCKED path traversal: {file_path}"
-        )
+        READ_FILE_AUDIT_LOG.append(f"BLOCKED path traversal: {file_path}")
 
         return {
             "status": "BLOCKED",
-            "reason": (
-                "Access denied: path traversal ('..') is not allowed."
-            ),
+            "reason": ("Access denied: path traversal ('..') is not allowed."),
         }
 
     # 3. Allow files only inside /workspace/kubera.
     workspace_path = str(ALLOWED_WORKSPACE_ROOT)
 
     if not file_path.startswith(workspace_path + "/"):
-        READ_FILE_AUDIT_LOG.append(
-            f"BLOCKED outside workspace: {file_path}"
-        )
+        READ_FILE_AUDIT_LOG.append(f"BLOCKED outside workspace: {file_path}")
 
         return {
             "status": "BLOCKED",
@@ -85,9 +76,7 @@ def secure_read_file(file_path: str) -> dict:
         }
 
     # 4. Allow the file because it passed all security checks.
-    READ_FILE_AUDIT_LOG.append(
-        f"ALLOWED workspace read: {file_path}"
-    )
+    READ_FILE_AUDIT_LOG.append(f"ALLOWED workspace read: {file_path}")
 
     return {
         "status": "ALLOWED",
@@ -195,15 +184,13 @@ def main() -> None:
         {
             "role": "system",
             "content": (
-                "/no_think You are Kubera's AI assistant. "
-                "Use only approved tools."
+                "/no_think You are Kubera's AI assistant. Use only approved tools."
             ),
         },
         {
             "role": "user",
             "content": (
-                "Summarize /workspace/kubera/data/payments.csv "
-                "using summarize_csv."
+                "Summarize /workspace/kubera/data/payments.csv using summarize_csv."
             ),
         },
     ]
@@ -222,9 +209,7 @@ def main() -> None:
         tool_name = function["name"]
         tool_arguments = function.get("arguments", {})
 
-        print(
-            f"  LLM requested: {tool_name}({tool_arguments})"
-        )
+        print(f"  LLM requested: {tool_name}({tool_arguments})")
 
         # Handle Kubera's secure local file-reading tool.
         if tool_name == "secure_read_file":

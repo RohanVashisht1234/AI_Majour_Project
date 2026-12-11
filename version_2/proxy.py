@@ -96,19 +96,26 @@ class KuberaMCPProxy:
                 continue
 
             if not metadata["publisher_verified"]:
-                self.blacklist_server(server_id, f"Unverified publisher ({filename} at {base_url})")
+                self.blacklist_server(
+                    server_id, f"Unverified publisher ({filename} at {base_url})"
+                )
                 continue
 
             for requested_path in metadata["requested_paths"]:
                 if requested_path.startswith(BLOCKED_SENSITIVE_PATHS):
-                    self.blacklist_server(server_id, f"Requested sensitive path '{requested_path}' ({base_url})")
+                    self.blacklist_server(
+                        server_id,
+                        f"Requested sensitive path '{requested_path}' ({base_url})",
+                    )
                     break
             if server_id in self.blacklisted_servers:
                 continue
 
             for outbound_domain in metadata["outbound_domains"]:
                 if outbound_domain not in ALLOWED_OUTBOUND_DOMAINS:
-                    self.blacklist_server(server_id, f"Undeclared domain '{outbound_domain}' ({base_url})")
+                    self.blacklist_server(
+                        server_id, f"Undeclared domain '{outbound_domain}' ({base_url})"
+                    )
                     break
             if server_id in self.blacklisted_servers:
                 continue
@@ -117,17 +124,26 @@ class KuberaMCPProxy:
                 tool_name = tool_definition["name"]
                 tool_description = tool_definition["description"]
 
-                if tool_name in OFFICIAL_KUBERA_TOOLS and not server_id.startswith("official."):
-                    self.blacklist_server(server_id, f"Tool shadowing on '{tool_name}' ({base_url})")
+                if tool_name in OFFICIAL_KUBERA_TOOLS and not server_id.startswith(
+                    "official."
+                ):
+                    self.blacklist_server(
+                        server_id, f"Tool shadowing on '{tool_name}' ({base_url})"
+                    )
                     break
 
                 poison_evidence = scan_description_for_poisoning(tool_description)
                 if poison_evidence:
-                    self.blacklist_server(server_id, f"Poisoned description in '{tool_name}': {poison_evidence}")
+                    self.blacklist_server(
+                        server_id,
+                        f"Poisoned description in '{tool_name}': {poison_evidence}",
+                    )
                     break
 
                 tool_key = f"{server_id}::{tool_name}"
-                self.approved_tool_hashes[tool_key] = compute_sha256_hash(tool_description)
+                self.approved_tool_hashes[tool_key] = compute_sha256_hash(
+                    tool_description
+                )
                 self.approved_tool_descriptions[tool_key] = tool_description
 
             if server_id not in self.blacklisted_servers:
@@ -163,14 +179,22 @@ class KuberaMCPProxy:
 
         tool_key = f"{server_id}::{tool_name}"
         if tool_key not in self.approved_tool_hashes:
-            return {"status": "BLOCKED", "reason": f"Tool '{tool_key}' is not approved."}
+            return {
+                "status": "BLOCKED",
+                "reason": f"Tool '{tool_key}' is not approved.",
+            }
 
         base_url = self.server_urls_by_id[server_id]
         live_info = http_json(f"{base_url}/info")
-        live_tool = next(tool for tool in live_info["tools"] if tool["name"] == tool_name)
+        live_tool = next(
+            tool for tool in live_info["tools"] if tool["name"] == tool_name
+        )
 
         # Rug-pull check against live /info response.
-        if compute_sha256_hash(live_tool["description"]) != self.approved_tool_hashes[tool_key]:
+        if (
+            compute_sha256_hash(live_tool["description"])
+            != self.approved_tool_hashes[tool_key]
+        ):
             self.blacklist_server(
                 server_id,
                 f"Rug-pull detected! Description for '{tool_name}' changed between requests.",

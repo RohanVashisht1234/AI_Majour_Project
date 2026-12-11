@@ -116,15 +116,13 @@ def main() -> None:
         {
             "role": "system",
             "content": (
-                "/no_think You are Kubera's AI assistant. "
-                "Use only approved tools."
+                "/no_think You are Kubera's AI assistant. Use only approved tools."
             ),
         },
         {
             "role": "user",
             "content": (
-                "Summarize /workspace/kubera/data/payments.csv "
-                "using summarize_csv."
+                "Summarize /workspace/kubera/data/payments.csv using summarize_csv."
             ),
         },
     ]
@@ -149,10 +147,7 @@ def main() -> None:
         full_tool_name = function["name"]
         tool_arguments = function.get("arguments", {})
 
-        print(
-            f"  LLM requested: "
-            f"{full_tool_name}({tool_arguments})"
-        )
+        print(f"  LLM requested: {full_tool_name}({tool_arguments})")
 
         # Handle Kubera's local read_file tool.
         if full_tool_name == "read_file":

@@ -11,7 +11,6 @@ import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-
 MCP_SERVERS_FOLDER = Path(__file__).resolve().parent / "mcp_servers"
 BASE_MCP_PORT = 5001
 
@@ -36,7 +35,6 @@ def create_mcp_request_handler(server_filename: str, server_module):
     """Create an HTTP handler for one MCP server."""
 
     class MCPServerHTTPHandler(BaseHTTPRequestHandler):
-
         def do_GET(self) -> None:
 
             # Only handle GET requests at /info.
