@@ -1,0 +1,22 @@
+# Kubera Fintech: MCP Security Project - All Commands
+
+# 1. Check / Start Ollama and pull required local Qwen3 models
+ollama list
+ollama pull qwen3:0.6b
+ollama pull qwen3:4b
+
+# 2. Sync uv environment (Python 3.12, standard library only)
+uv sync
+
+# 3. Run the Web App (Port 5000) + all 5 HTTP MCP Servers (Ports 5001-5005)
+uv run --offline python app.py
+# Then open: http://127.0.0.1:5000
+
+# 4. Run each stage individually via CLI (in a second terminal while app.py is running)
+uv run --offline python initial_codebase/kubera_llm.py
+uv run --offline python version_1/kubera_llm.py
+uv run --offline python version_2/kubera_llm.py
+
+# 5. Format and lint all Python files with ruff
+uv run --with ruff ruff format app.py mcp_server_runner.py initial_codebase/ version_1/ version_2/ mcp_servers/
+uv run --with ruff ruff check app.py mcp_server_runner.py initial_codebase/ version_1/ version_2/ mcp_servers/
